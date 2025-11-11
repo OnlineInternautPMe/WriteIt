@@ -22,22 +22,36 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.writeit.R
 import com.example.writeit.model.data.Note
+import com.example.writeit.viewmodel.MainViewModel
 
 @Composable
 fun MainView(
+    mainViewModel: MainViewModel,
     onBack: () -> Unit,
     onClickNote: (Note) -> Unit,
     onNewNote: () -> Unit
 ) {
+    val context = LocalContext.current
+
+    val uiState = mainViewModel.uiState.collectAsStateWithLifecycle().value
+    val notesList = uiState.availableNotes
+
     BackHandler { onBack() }
+
+    LaunchedEffect(null) {
+        mainViewModel.updateMessagesList(context)
+    }
 
     Scaffold(
         modifier = Modifier
@@ -74,9 +88,7 @@ fun MainView(
                 .padding(innerPadding),
             columns = GridCells.Fixed(2)
         ) {
-            itemsIndexed((1..10).map {
-                Note("", "Tema $it", "Contenido")
-            }) { index, item ->
+            itemsIndexed(notesList) { index, item ->
                 Card(
                     modifier = Modifier
                         .padding(10.dp)

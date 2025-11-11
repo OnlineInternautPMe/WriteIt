@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -20,13 +21,30 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.writeit.model.data.Note
+import com.example.writeit.viewmodel.MainViewModel
+
+private enum class AlertDialogState {
+    NONE,
+    CANCEL,
+    SAVE
+}
 
 @Composable
 fun NoteView(
-    note: Note? = null,
+    mainViewModel: MainViewModel,
+    onCancel: () -> Unit,
+    onSave: (Note) -> Unit,
     onBack: () -> Unit
 ) {
+    val uiState = mainViewModel.uiState.collectAsStateWithLifecycle().value
+    val currentNote = uiState.currentNote
+
+    var title by remember { mutableStateOf(currentNote?.title ?: "") }
+    var content by remember { mutableStateOf(currentNote?.content ?: "") }
+    var alertDialogState by remember { mutableStateOf(AlertDialogState.NONE) }
+
     BackHandler { onBack() }
 
     Scaffold(
@@ -43,20 +61,27 @@ fun NoteView(
             ) {
                 Button(
                     onClick = {
-
+                        if((currentNote?.title ?: "") == title && (currentNote?.content ?: "") == content) {
+                            onBack()
+                        } else {
+                            alertDialogState = AlertDialogState.CANCEL
+                        }
                     }
                 ) { Text("Cancel") }
                 Button(
                     onClick = {
-
+                        if(title.isNotEmpty()) {
+                            if((currentNote?.title ?: "") == title && (currentNote?.content ?: "") == content) {
+                                onBack()
+                            } else {
+                                alertDialogState = AlertDialogState.SAVE
+                            }
+                        }
                     }
                 ) { Text("Save") }
             }
         }
     ) { innerPadding ->
-        var title by remember { mutableStateOf(note?.title ?: "") }
-        var content by remember { mutableStateOf(note?.content ?: "") }
-
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -86,5 +111,39 @@ fun NoteView(
                 }
             )
         }
+    }
+
+    if(alertDialogState != AlertDialogState.NONE) {
+        AlertDialog(
+            onDismissRequest = {
+                alertDialogState = AlertDialogState.NONE
+            },
+            title = {
+                Text(
+                    text = if(alertDialogState == AlertDialogState.SAVE) "Sure to save?" else "Changes not saved"
+                )
+            },
+            text = {
+                Text(
+                    text = if(alertDialogState == AlertDialogState.SAVE) "Are you sure you want to save your changes?" else "Are you sure you want to discard this changes?"
+                )
+            },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        if(alertDialogState == AlertDialogState.SAVE) {
+                            onSave(Note(currentNote?.fileName ?: "", title, content))
+                        } else onCancel()
+                    }
+                ) { Text("Accept") }
+            },
+            dismissButton = {
+                Button(
+                    onClick = {
+                        alertDialogState = AlertDialogState.NONE
+                    }
+                ) { Text("Cancel") }
+            }
+        )
     }
 }

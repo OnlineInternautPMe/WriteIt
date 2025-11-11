@@ -74,7 +74,9 @@ class MainActivity : ComponentActivity() {
         setContent {
             WriteItTheme {
                 val enteredStateValue = mainViewModel.enteredState.collectAsStateWithLifecycle().value
-                NavigationView()
+                NavigationView(
+                    mainViewModel
+                )
                 if(!enteredStateValue) {
                     Surface(
                         modifier = Modifier
