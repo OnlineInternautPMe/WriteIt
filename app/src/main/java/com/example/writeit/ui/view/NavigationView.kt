@@ -41,7 +41,7 @@ fun NavigationView(
                 },
                 onNewNote = {
                     mainViewModel.updateUiState { itState ->
-                        itState.copy(currentNote = Note("", "", ""), availableNotes = listOf())
+                        itState.copy(currentNote = Note("", "", ""), availableNotes = listOf(), editingTitle = "", editingContent = "")
                     }
                     navController.navigate(NavigationViews.NOTE.name)
                 },

@@ -115,7 +115,6 @@ fun NoteView(
                 onValueChange = {
                     mainViewModel.updateUiState { itState -> itState.copy(editingContent = it) }
                 },
-                maxLines = 1,
                 placeholder = {
                     Text("Note content")
                 }

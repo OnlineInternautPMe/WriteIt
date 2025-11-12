@@ -95,7 +95,6 @@ class MainActivity : ComponentActivity() {
                 if(resultCode != Activity.RESULT_OK) {
                     finish()
                 } else {
-                    mainViewModel.decipherAllData()
                     entered = true
                 }
             }
@@ -104,11 +103,11 @@ class MainActivity : ComponentActivity() {
 
     override fun onWindowFocusChanged(hasFocus: Boolean) {
         mainViewModel.showHideActivitySurface(hasFocus)
+        if (!hasFocus) mainViewModel.cipherAllData() else mainViewModel.decipherAllData()
         super.onWindowFocusChanged(hasFocus)
     }
 
     override fun onPause() {
-        mainViewModel.cipherAllData()
         entered = false
         super.onPause()
     }
