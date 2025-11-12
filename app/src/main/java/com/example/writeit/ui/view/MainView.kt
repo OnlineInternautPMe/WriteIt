@@ -34,12 +34,13 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.writeit.R
 import com.example.writeit.model.data.Note
 import com.example.writeit.viewmodel.MainViewModel
+import kotlin.math.min
 
 @Composable
 fun MainView(
     mainViewModel: MainViewModel,
     onBack: () -> Unit,
-    onClickNote: (Note) -> Unit,
+    onClickNote: () -> Unit,
     onNewNote: () -> Unit
 ) {
     val context = LocalContext.current
@@ -95,7 +96,14 @@ fun MainView(
                         .fillMaxWidth()
                         .height(200.dp),
                     onClick = {
-                        onClickNote(item)
+                        mainViewModel.updateUiState { itState ->
+                            itState.copy(
+                                currentNote = item,
+                                editingTitle = item.title,
+                                editingContent = item.content
+                            )
+                        }
+                        onClickNote()
                     }
                 ) {
                     Column(
@@ -119,7 +127,7 @@ fun MainView(
                                 .fillMaxWidth()
                                 .padding(10.dp)
                                 .weight(0.8f),
-                            text = item.content
+                            text = item.content.substring(0, min(item.content.length, 100))
                         )
                     }
                 }

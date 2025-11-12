@@ -20,6 +20,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.writeit.model.data.Note
@@ -35,14 +36,16 @@ private enum class AlertDialogState {
 fun NoteView(
     mainViewModel: MainViewModel,
     onCancel: () -> Unit,
-    onSave: (Note) -> Unit,
+    onSave: () -> Unit,
     onBack: () -> Unit
 ) {
+    val context = LocalContext.current
+
     val uiState = mainViewModel.uiState.collectAsStateWithLifecycle().value
     val currentNote = uiState.currentNote
 
-    var title by remember { mutableStateOf(currentNote?.title ?: "") }
-    var content by remember { mutableStateOf(currentNote?.content ?: "") }
+    val editingTitle = uiState.editingTitle
+    val editingContent = uiState.editingContent
     var alertDialogState by remember { mutableStateOf(AlertDialogState.NONE) }
 
     BackHandler { onBack() }
@@ -61,22 +64,25 @@ fun NoteView(
             ) {
                 Button(
                     onClick = {
-                        if((currentNote?.title ?: "") == title && (currentNote?.content ?: "") == content) {
+                        /*if((currentNote?.title ?: "") == editingTitle && (currentNote?.content ?: "") == editingContent) {
                             onBack()
                         } else {
                             alertDialogState = AlertDialogState.CANCEL
-                        }
+                        }*/
+                        onBack()
                     }
                 ) { Text("Cancel") }
                 Button(
                     onClick = {
-                        if(title.isNotEmpty()) {
-                            if((currentNote?.title ?: "") == title && (currentNote?.content ?: "") == content) {
+                        /*if(editingTitle.isNotEmpty()) {
+                            if((currentNote?.title ?: "") == editingTitle && (currentNote?.content ?: "") == editingContent) {
                                 onBack()
                             } else {
                                 alertDialogState = AlertDialogState.SAVE
                             }
-                        }
+                        }*/
+                        mainViewModel.saveCurrentNoteAsFile(context, currentNote?.copy(title = editingTitle, content = editingContent))
+                        onCancel()
                     }
                 ) { Text("Save") }
             }
@@ -92,8 +98,10 @@ fun NoteView(
             TextField(
                 modifier = Modifier
                     .fillMaxWidth(),
-                value = title,
-                onValueChange = { title = it },
+                value = editingTitle,
+                onValueChange = {
+                    mainViewModel.updateUiState { itState -> itState.copy(editingTitle = it) }
+                },
                 maxLines = 1,
                 placeholder = {
                     Text("Note title")
@@ -103,8 +111,10 @@ fun NoteView(
             TextField(
                 modifier = Modifier
                     .fillMaxSize(),
-                value = content,
-                onValueChange = { content = it },
+                value = editingContent,
+                onValueChange = {
+                    mainViewModel.updateUiState { itState -> itState.copy(editingContent = it) }
+                },
                 maxLines = 1,
                 placeholder = {
                     Text("Note content")
@@ -113,7 +123,7 @@ fun NoteView(
         }
     }
 
-    if(alertDialogState != AlertDialogState.NONE) {
+    /*if(alertDialogState != AlertDialogState.NONE) {
         AlertDialog(
             onDismissRequest = {
                 alertDialogState = AlertDialogState.NONE
@@ -132,7 +142,7 @@ fun NoteView(
                 Button(
                     onClick = {
                         if(alertDialogState == AlertDialogState.SAVE) {
-                            onSave(Note(currentNote?.fileName ?: "", title, content))
+                            mainViewModel.saveCurrentNoteAsFile(context)
                         } else onCancel()
                     }
                 ) { Text("Accept") }
@@ -145,5 +155,5 @@ fun NoteView(
                 ) { Text("Cancel") }
             }
         )
-    }
+    }*/
 }

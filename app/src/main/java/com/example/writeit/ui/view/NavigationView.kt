@@ -18,7 +18,6 @@ enum class NavigationViews {
 fun NavigationView(
     mainViewModel: MainViewModel
 ) {
-    val context = LocalContext.current
     val navController = rememberNavController()
 
     NavHost(
@@ -28,7 +27,7 @@ fun NavigationView(
         composable(NavigationViews.MAIN.name) {
             MainView(
                 mainViewModel,
-                onClickNote = { note ->
+                onClickNote = {
                     /*val noteJson = Json.encodeToString(it)
                     val route = "${NavigationViews.NOTE.name}/{note}".replace(
                         oldValue = "{note}",
@@ -36,7 +35,7 @@ fun NavigationView(
                     )
                     navController.navigate(route)*/
                     mainViewModel.updateUiState { itState ->
-                        itState.copy(currentNote = note, availableNotes = listOf())
+                        itState.copy(availableNotes = listOf())
                     }
                     navController.navigate(NavigationViews.NOTE.name)
                 },
@@ -54,20 +53,19 @@ fun NavigationView(
                 mainViewModel,
                 onCancel = {
                     mainViewModel.updateUiState { itState ->
-                        itState.copy(availableNotes = listOf())
+                        itState.copy(availableNotes = listOf(), editingTitle = "", editingContent = "")
                     }
                     navController.popBackStack()
                 },
-                onSave = { note ->
-                    mainViewModel.saveCurrentNoteAsFile(context, note)
+                onSave = {
                     mainViewModel.updateUiState { itState ->
-                        itState.copy(availableNotes = listOf())
+                        itState.copy(availableNotes = listOf(), editingTitle = "", editingContent = "")
                     }
                     navController.popBackStack()
                 },
                 onBack = {
                     mainViewModel.updateUiState { itState ->
-                        itState.copy(availableNotes = listOf())
+                        itState.copy(availableNotes = listOf(), editingTitle = "", editingContent = "")
                     }
                     navController.popBackStack()
                 }

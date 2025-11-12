@@ -95,7 +95,7 @@ class MainActivity : ComponentActivity() {
                 if(resultCode != Activity.RESULT_OK) {
                     finish()
                 } else {
-                    mainViewModel.showHideActivitySurface(true)
+                    mainViewModel.decipherAllData()
                     entered = true
                 }
             }
@@ -108,6 +108,7 @@ class MainActivity : ComponentActivity() {
     }
 
     override fun onPause() {
+        mainViewModel.cipherAllData()
         entered = false
         super.onPause()
     }
