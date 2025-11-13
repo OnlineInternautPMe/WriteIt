@@ -28,8 +28,10 @@ object ZipUtil {
             zipFile.setPassword(password)
 
             context.filesDir?.listFiles()?.mapNotNull { file ->
-                if(file.name == "profileInstalled") null
-                else Note.getDecryptedNote(Json.decodeFromString<Note>(file.readText()))
+                runCatching {
+                    if(file.name == "profileInstalled") null
+                    else Note.getDecryptedNote(Json.decodeFromString<Note>(file.readText()))
+                }.getOrNull()
             }?.forEach{ note ->
                 println("createCipheredZipOfFilesInDir - Nota")
                 val tmpFile = File(context.cacheDir, note.fileName)
