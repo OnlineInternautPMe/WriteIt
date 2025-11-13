@@ -33,6 +33,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.writeit.R
 import com.example.writeit.model.data.Note
+import com.example.writeit.model.util.ZipUtil
 import com.example.writeit.viewmodel.MainViewModel
 import kotlin.math.min
 

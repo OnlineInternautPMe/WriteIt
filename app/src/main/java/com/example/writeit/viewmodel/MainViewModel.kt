@@ -54,7 +54,8 @@ class MainViewModel: ViewModel() {
                 cipheredStatus = false
                 context.filesDir.listFiles()?.forEach { file ->
                     runCatching {
-                        val noteObject = getDecryptedNote(Json.decodeFromString<Note>(file.readText()))
+                        if(file.name == "profileInstalled") return@forEach
+                        val noteObject = Note.getDecryptedNote(Json.decodeFromString<Note>(file.readText()))
                         currentNotesList.add(noteObject)
                     }.onFailure {
                         System.err.println("updateMessagesList - Error: ${it.message}")
@@ -75,12 +76,12 @@ class MainViewModel: ViewModel() {
                     runCatching {
                         val cipheredAvailableNotes = mutableListOf<Note>()
                         uiState.value.availableNotes.forEach {
-                            cipheredAvailableNotes.add(getEncryptedNote(it))
+                            cipheredAvailableNotes.add(Note.getEncryptedNote(it))
                         }
                         updateUiState { itState ->
                             itState.copy(
-                                currentNote = itState.currentNote?.let { itNote -> getEncryptedNote(itNote) },
-                                editingNote = itState.editingNote?.let { itNote -> getEncryptedNote(itNote) },
+                                currentNote = itState.currentNote?.let { itNote -> Note.getEncryptedNote(itNote) },
+                                editingNote = itState.editingNote?.let { itNote -> Note.getEncryptedNote(itNote) },
                                 availableNotes = cipheredAvailableNotes.toList(),
                             )
                         }
@@ -106,12 +107,12 @@ class MainViewModel: ViewModel() {
                     runCatching {
                         val decipheredAvailableNotes = mutableListOf<Note>()
                         uiState.value.availableNotes.forEach {
-                            decipheredAvailableNotes.add(getDecryptedNote(it))
+                            decipheredAvailableNotes.add(Note.getDecryptedNote(it))
                         }
                         updateUiState { itState ->
                             itState.copy(
-                                currentNote = itState.currentNote?.let { itNote -> getDecryptedNote(itNote) },
-                                editingNote = itState.editingNote?.let { itNote -> getDecryptedNote(itNote) },
+                                currentNote = itState.currentNote?.let { itNote -> Note.getDecryptedNote(itNote) },
+                                editingNote = itState.editingNote?.let { itNote -> Note.getDecryptedNote(itNote) },
                                 availableNotes = decipheredAvailableNotes.toList(),
                             )
                         }
@@ -134,7 +135,7 @@ class MainViewModel: ViewModel() {
             mutex.withLock {
                 runCatching {
                     if(note == null) return@runCatching
-                    val withFileNote = getEncryptedNote(note.copy(fileName = note.fileName.ifEmpty { "${Random.nextBytes(16).toHexString()}.txt" }))
+                    val withFileNote = Note.getEncryptedNote(note.copy(fileName = note.fileName.ifEmpty { "${Random.nextBytes(16).toHexString()}.txt" }))
                     val noteData = Json.encodeToString(Note.serializer(), withFileNote)
                     FileOutputStream(File(context.filesDir, withFileNote.fileName)).apply {
                         write(noteData.toByteArray())
@@ -150,20 +151,6 @@ class MainViewModel: ViewModel() {
         }
     }
 
-    private fun getEncryptedNote(note: Note): Note {
-        return if(note.isCiphered) note else note.copy(
-            title = CipherUtil.encrypt(note.title.toByteArray()) ?: "",
-            content = CipherUtil.encrypt(note.content.toByteArray()) ?: "",
-            isCiphered = true
-        )
-    }
 
-    private fun getDecryptedNote(note: Note): Note {
-        return if(!note.isCiphered) note else note.copy(
-            title = String(CipherUtil.decrypt(note.title) ?: ByteArray(0)),
-            content = String(CipherUtil.decrypt(note.content) ?: ByteArray(0)),
-            isCiphered = false
-        )
-    }
 
 }

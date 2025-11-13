@@ -41,6 +41,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.writeit.model.util.ZipUtil
 import com.example.writeit.ui.theme.WriteItTheme
 import com.example.writeit.ui.view.MainView
 import com.example.writeit.ui.view.NavigationView
@@ -69,6 +70,8 @@ class MainActivity : ComponentActivity() {
             WindowManager.LayoutParams.FLAG_SECURE,
             WindowManager.LayoutParams.FLAG_SECURE
         )
+
+        ZipUtil.createCipheredZipOfFilesInDir(this)
 
         // enableEdgeToEdge()
         setContent {

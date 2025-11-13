@@ -42,6 +42,9 @@ dependencies {
     // JSON serialization library, works with the Kotlin serialization plugin
     implementation(libs.kotlinx.serialization.json)
 
+    // https://mvnrepository.com/artifact/net.lingala.zip4j/zip4j
+    implementation(libs.zip4j)
+
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation(libs.androidx.activity.compose)
