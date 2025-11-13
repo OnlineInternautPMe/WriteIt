@@ -1,58 +1,58 @@
 package com.example.writeit
 
 import android.app.Activity
+import android.app.Application
 import android.app.ComponentCaller
 import android.app.KeyguardManager
 import android.content.Context
 import android.content.Intent
+import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.provider.DocumentsContract
 import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.ActivityResultLauncher
+import androidx.activity.result.ActivityResultRegistry
+import androidx.activity.result.contract.ActivityResultContract
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.activity.result.contract.ActivityResultContracts.CreateDocument
 import androidx.activity.viewModels
-import androidx.compose.foundation.Image
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.grid.GridCells
-import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.foundation.lazy.grid.items
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.ColorFilter
-import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
+import androidx.core.net.toFile
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.writeit.model.util.ZipUtil
 import com.example.writeit.ui.theme.WriteItTheme
-import com.example.writeit.ui.view.MainView
 import com.example.writeit.ui.view.NavigationView
 import com.example.writeit.viewmodel.MainViewModel
-import kotlinx.coroutines.flow.MutableStateFlow
-import java.util.concurrent.ExecutorService
-import java.util.concurrent.Executors
+import java.io.File
+import java.io.FileInputStream
+import java.io.FileOutputStream
 
 class MainActivity : ComponentActivity() {
     companion object {
         private const val REQUEST_CODE_AUTHENTICATE = 0
+    }
+
+    val saveFileLauncher = registerForActivityResult(ActivityResultContracts.CreateDocument("application/zip")) { uri ->
+        uri?.let { itUri ->
+            val tmpFile = File(this.cacheDir, "tmp.zip")
+            ZipUtil.createCipheredZipOfFilesInDir(this, tmpFile)
+            this.contentResolver.openOutputStream(uri)?.let { itOs ->
+                itOs.write(FileInputStream(tmpFile).let {
+                    val ba = ByteArray(it.available())
+                    it.read(ba)
+                    it.close()
+                    ba
+                })
+                itOs.close()
+                // tmpFile.delete()
+            }
+        }
     }
 
     var entered = false
@@ -71,7 +71,9 @@ class MainActivity : ComponentActivity() {
             WindowManager.LayoutParams.FLAG_SECURE
         )
 
-        ZipUtil.createCipheredZipOfFilesInDir(this)
+        mainViewModel.updateUiState { itState -> itState.copy(onSaveZip = {
+            saveFileLauncher.launch("notes.zip")
+        }) }
 
         // enableEdgeToEdge()
         setContent {

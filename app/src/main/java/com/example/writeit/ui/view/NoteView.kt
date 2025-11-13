@@ -23,7 +23,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.example.writeit.model.data.Note
 import com.example.writeit.viewmodel.MainViewModel
 
 private enum class AlertDialogState {

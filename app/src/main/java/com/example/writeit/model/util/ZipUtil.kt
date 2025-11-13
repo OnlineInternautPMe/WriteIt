@@ -4,18 +4,16 @@ import android.content.Context
 import com.example.writeit.model.data.Note
 import kotlinx.serialization.json.Json
 import net.lingala.zip4j.ZipFile
-import java.io.File;
-import net.lingala.zip4j.model.ZipParameters;
+import net.lingala.zip4j.model.ZipParameters
 import net.lingala.zip4j.model.enums.AesKeyStrength
 import net.lingala.zip4j.model.enums.CompressionLevel
 import net.lingala.zip4j.model.enums.CompressionMethod
 import net.lingala.zip4j.model.enums.EncryptionMethod
-import java.io.ByteArrayInputStream
+import java.io.File
 import java.io.FileOutputStream
-import java.io.InputStream
 
 object ZipUtil {
-    fun createCipheredZipOfFilesInDir(context: Context) {
+    fun createCipheredZipOfFilesInDir(context: Context, dstFile: File) {
         runCatching {
             val zipParameters = ZipParameters().apply {
                 compressionMethod = CompressionMethod.DEFLATE
@@ -25,7 +23,6 @@ object ZipUtil {
                 aesKeyStrength = AesKeyStrength.KEY_STRENGTH_256
             }
 
-            val dstFile = File(context.cacheDir, "notes.zip")
             val zipFile = ZipFile(dstFile)
 
             zipFile.setPassword("trial".toCharArray())

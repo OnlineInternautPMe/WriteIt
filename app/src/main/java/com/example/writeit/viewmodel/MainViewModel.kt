@@ -2,9 +2,7 @@ package com.example.writeit.viewmodel
 
 import android.content.Context
 import androidx.lifecycle.ViewModel
-import androidx.lifecycle.viewModelScope
 import com.example.writeit.model.data.Note
-import com.example.writeit.model.util.CipherUtil
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -17,13 +15,13 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.json.Json
 import java.io.File
 import java.io.FileOutputStream
-import kotlin.io.encoding.Base64
 import kotlin.random.Random
 
 data class MainViewModelState(
     val currentNote: Note? = null,
     val editingNote: Note? = null,
-    val availableNotes: List<Note> = listOf()
+    val availableNotes: List<Note> = listOf(),
+    val onSaveZip: () -> Unit = {}
 )
 
 class MainViewModel: ViewModel() {
@@ -150,7 +148,4 @@ class MainViewModel: ViewModel() {
             }
         }
     }
-
-
-
 }

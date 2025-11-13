@@ -5,6 +5,7 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -12,7 +13,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Button
@@ -32,8 +32,6 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.writeit.R
-import com.example.writeit.model.data.Note
-import com.example.writeit.model.util.ZipUtil
 import com.example.writeit.viewmodel.MainViewModel
 import kotlin.math.min
 
@@ -60,25 +58,41 @@ fun MainView(
             .fillMaxSize()
             .padding(6.dp),
         floatingActionButton = {
-            Button(
+            Column(
                 modifier = Modifier
                     .padding(30.dp)
-                    .size(64.dp),
-                onClick = {
-                    onNewNote()
-                },
-                shape = CircleShape,
-                contentPadding = PaddingValues(0.dp),
-                colors = ButtonDefaults.buttonColors().copy(containerColor = MaterialTheme.colorScheme.primaryContainer)
             ) {
-                Image(
+                Button(
                     modifier = Modifier
-                        .size(48.dp),
-                    painter = painterResource(R.drawable.plus_svgrepo_com),
-                    contentDescription = null,
-                    contentScale = ContentScale.Inside,
-                    colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.primary)
-                )
+                        .size(64.dp),
+                    onClick = {
+                        onNewNote()
+                    },
+                    shape = CircleShape,
+                    contentPadding = PaddingValues(0.dp),
+                    colors = ButtonDefaults.buttonColors().copy(containerColor = MaterialTheme.colorScheme.primaryContainer)
+                ) {
+                    Image(
+                        modifier = Modifier
+                            .size(48.dp),
+                        painter = painterResource(R.drawable.plus_svgrepo_com),
+                        contentDescription = null,
+                        contentScale = ContentScale.Inside,
+                        colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.primary)
+                    )
+                }
+                Spacer(modifier = Modifier.padding(vertical = 12.dp))
+                Button(
+                    modifier = Modifier
+                        .size(64.dp),
+                    onClick = {
+                        uiState.onSaveZip()
+                    },
+                    shape = CircleShape,
+                    contentPadding = PaddingValues(0.dp),
+                    colors = ButtonDefaults.buttonColors().copy(containerColor = MaterialTheme.colorScheme.primaryContainer)
+                ) {
+                }
             }
         },
         topBar = {
