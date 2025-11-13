@@ -24,10 +24,12 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextField
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -37,6 +39,7 @@ import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.writeit.R
@@ -57,6 +60,9 @@ fun MainView(
     val notesList = uiState.availableNotes
 
     var showAlertDialogDelete by rememberSaveable { mutableStateOf(false) }
+    var showAlertDialogExport by rememberSaveable { mutableStateOf(false) }
+
+    var zipPassword by remember { mutableStateOf("") }
 
     BackHandler { onBack() }
 
@@ -97,12 +103,20 @@ fun MainView(
                     modifier = Modifier
                         .size(64.dp),
                     onClick = {
-                        uiState.onSaveZip()
+                        showAlertDialogExport = true
                     },
                     shape = CircleShape,
                     contentPadding = PaddingValues(0.dp),
                     colors = ButtonDefaults.buttonColors().copy(containerColor = MaterialTheme.colorScheme.primaryContainer)
                 ) {
+                    Image(
+                        modifier = Modifier
+                            .size(48.dp),
+                        painter = painterResource(R.drawable.archive_svgrepo_com),
+                        contentDescription = null,
+                        contentScale = ContentScale.Inside,
+                        colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.primary)
+                    )
                 }
             }
         },
@@ -211,6 +225,40 @@ fun MainView(
                         showAlertDialogDelete = false
                     }
                 ) { Text("Cancel") }
+            }
+        )
+    } else if(showAlertDialogExport) {
+        AlertDialog(
+            onDismissRequest = {
+                showAlertDialogExport = false
+                zipPassword = ""
+            },
+            title = {
+                Text(
+                    text = "Export ciphered zip"
+                )
+            },
+            text = {
+                TextField(
+                    value = zipPassword,
+                    onValueChange = {
+                        zipPassword = it
+                    },
+                    singleLine = true,
+                    visualTransformation = PasswordVisualTransformation()
+                )
+            },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        showAlertDialogExport = false
+                        val password = zipPassword
+                        zipPassword = ""
+                        uiState.onSaveZip(password.toCharArray())
+                    }
+                ) { Text("Select folder to save") }
+            },
+            dismissButton = {
             }
         )
     }

@@ -13,7 +13,7 @@ import java.io.File
 import java.io.FileOutputStream
 
 object ZipUtil {
-    fun createCipheredZipOfFilesInDir(context: Context, dstFile: File) {
+    fun createCipheredZipOfFilesInDir(context: Context, dstFile: File, password: CharArray) {
         runCatching {
             val zipParameters = ZipParameters().apply {
                 compressionMethod = CompressionMethod.DEFLATE
@@ -25,7 +25,7 @@ object ZipUtil {
 
             val zipFile = ZipFile(dstFile)
 
-            zipFile.setPassword("trial".toCharArray())
+            zipFile.setPassword(password)
 
             context.filesDir?.listFiles()?.mapNotNull { file ->
                 if(file.name == "profileInstalled") null

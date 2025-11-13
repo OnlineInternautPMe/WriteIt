@@ -40,17 +40,18 @@ class MainActivity : ComponentActivity() {
 
     val saveFileLauncher = registerForActivityResult(ActivityResultContracts.CreateDocument("application/zip")) { uri ->
         uri?.let { itUri ->
-            val tmpFile = File(this.cacheDir, "tmp.zip")
-            ZipUtil.createCipheredZipOfFilesInDir(this, tmpFile)
-            this.contentResolver.openOutputStream(uri)?.let { itOs ->
-                itOs.write(FileInputStream(tmpFile).let {
-                    val ba = ByteArray(it.available())
-                    it.read(ba)
-                    it.close()
-                    ba
-                })
-                itOs.close()
-                // tmpFile.delete()
+            runCatching {
+                val tmpFile = File(this.cacheDir, "tmp.zip")
+                this.contentResolver.openOutputStream(uri)?.let { itOs ->
+                    itOs.write(FileInputStream(tmpFile).let {
+                        val ba = ByteArray(it.available())
+                        it.read(ba)
+                        it.close()
+                        ba
+                    })
+                    itOs.close()
+                    tmpFile.delete()
+                }
             }
         }
     }
@@ -71,7 +72,9 @@ class MainActivity : ComponentActivity() {
             WindowManager.LayoutParams.FLAG_SECURE
         )
 
-        mainViewModel.updateUiState { itState -> itState.copy(onSaveZip = {
+        mainViewModel.updateUiState { itState -> itState.copy(onSaveZip = { password ->
+            val tmpFile = File(this.cacheDir, "tmp.zip")
+            ZipUtil.createCipheredZipOfFilesInDir(this, tmpFile, password)
             saveFileLauncher.launch("notes.zip")
         }) }
 
