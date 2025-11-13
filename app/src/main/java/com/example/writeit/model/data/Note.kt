@@ -6,5 +6,6 @@ import kotlinx.serialization.Serializable
 data class Note(
     val fileName: String,
     val title: String,
-    val content: String
+    val content: String,
+    val isCiphered: Boolean
 )

@@ -22,9 +22,8 @@ import kotlin.random.Random
 
 data class MainViewModelState(
     val currentNote: Note? = null,
-    val availableNotes: List<Note> = listOf(),
-    val editingTitle: String = "",
-    val editingContent: String = ""
+    val editingNote: Note? = null,
+    val availableNotes: List<Note> = listOf()
 )
 
 class MainViewModel: ViewModel() {
@@ -81,18 +80,16 @@ class MainViewModel: ViewModel() {
                         updateUiState { itState ->
                             itState.copy(
                                 currentNote = itState.currentNote?.let { itNote -> getEncryptedNote(itNote) },
+                                editingNote = itState.editingNote?.let { itNote -> getEncryptedNote(itNote) },
                                 availableNotes = cipheredAvailableNotes.toList(),
-                                editingTitle = CipherUtil.encrypt(itState.editingTitle.toByteArray()) ?: "",
-                                editingContent = CipherUtil.encrypt(itState.editingContent.toByteArray()) ?: ""
                             )
                         }
                     }.onFailure {
                         updateUiState { itState ->
                             itState.copy(
                                 currentNote = null,
-                                availableNotes = listOf(),
-                                editingTitle = "",
-                                editingContent = ""
+                                editingNote = null,
+                                availableNotes = listOf()
                             )
                         }
                     }
@@ -114,18 +111,16 @@ class MainViewModel: ViewModel() {
                         updateUiState { itState ->
                             itState.copy(
                                 currentNote = itState.currentNote?.let { itNote -> getDecryptedNote(itNote) },
+                                editingNote = itState.editingNote?.let { itNote -> getDecryptedNote(itNote) },
                                 availableNotes = decipheredAvailableNotes.toList(),
-                                editingTitle = String(CipherUtil.decrypt(itState.editingTitle) ?: ByteArray(0)),
-                                editingContent = String(CipherUtil.decrypt(itState.editingContent) ?: ByteArray(0))
                             )
                         }
                     }.onFailure {
                         updateUiState { itState ->
                             itState.copy(
                                 currentNote = null,
-                                availableNotes = listOf(),
-                                editingTitle = "",
-                                editingContent = ""
+                                editingNote = null,
+                                availableNotes = listOf()
                             )
                         }
                     }
@@ -138,9 +133,9 @@ class MainViewModel: ViewModel() {
         backgroundCoroutineScope.launch {
             mutex.withLock {
                 runCatching {
-                    if (note == null) return@runCatching
+                    if(note == null) return@runCatching
                     val withFileNote = getEncryptedNote(note.copy(fileName = note.fileName.ifEmpty { "${Random.nextBytes(16).toHexString()}.txt" }))
-                    val noteData = Json.encodeToString(withFileNote)
+                    val noteData = Json.encodeToString(Note.serializer(), withFileNote)
                     FileOutputStream(File(context.filesDir, withFileNote.fileName)).apply {
                         write(noteData.toByteArray())
                         close()
@@ -156,16 +151,18 @@ class MainViewModel: ViewModel() {
     }
 
     private fun getEncryptedNote(note: Note): Note {
-        return note.copy(
+        return if(note.isCiphered) note else note.copy(
             title = CipherUtil.encrypt(note.title.toByteArray()) ?: "",
-            content = CipherUtil.encrypt(note.content.toByteArray()) ?: ""
+            content = CipherUtil.encrypt(note.content.toByteArray()) ?: "",
+            isCiphered = true
         )
     }
 
     private fun getDecryptedNote(note: Note): Note {
-        return note.copy(
+        return if(!note.isCiphered) note else note.copy(
             title = String(CipherUtil.decrypt(note.title) ?: ByteArray(0)),
-            content = String(CipherUtil.decrypt(note.content) ?: ByteArray(0))
+            content = String(CipherUtil.decrypt(note.content) ?: ByteArray(0)),
+            isCiphered = false
         )
     }
 

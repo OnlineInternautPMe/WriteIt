@@ -41,7 +41,7 @@ fun NavigationView(
                 },
                 onNewNote = {
                     mainViewModel.updateUiState { itState ->
-                        itState.copy(currentNote = Note("", "", ""), availableNotes = listOf(), editingTitle = "", editingContent = "")
+                        itState.copy(currentNote = Note("", "", "", false), editingNote = Note("", "", "", false), availableNotes = listOf())
                     }
                     navController.navigate(NavigationViews.NOTE.name)
                 },
@@ -53,19 +53,19 @@ fun NavigationView(
                 mainViewModel,
                 onCancel = {
                     mainViewModel.updateUiState { itState ->
-                        itState.copy(availableNotes = listOf(), editingTitle = "", editingContent = "")
+                        itState.copy(availableNotes = listOf(), editingNote = null)
                     }
                     navController.popBackStack()
                 },
                 onSave = {
                     mainViewModel.updateUiState { itState ->
-                        itState.copy(availableNotes = listOf(), editingTitle = "", editingContent = "")
+                        itState.copy(availableNotes = listOf(), editingNote = null)
                     }
                     navController.popBackStack()
                 },
                 onBack = {
                     mainViewModel.updateUiState { itState ->
-                        itState.copy(availableNotes = listOf(), editingTitle = "", editingContent = "")
+                        itState.copy(availableNotes = listOf(), editingNote = null)
                     }
                     navController.popBackStack()
                 }

@@ -42,10 +42,9 @@ fun NoteView(
     val context = LocalContext.current
 
     val uiState = mainViewModel.uiState.collectAsStateWithLifecycle().value
-    val currentNote = uiState.currentNote
 
-    val editingTitle = uiState.editingTitle
-    val editingContent = uiState.editingContent
+    val currentNote = uiState.currentNote
+    val editingNote = uiState.editingNote
     var alertDialogState by remember { mutableStateOf(AlertDialogState.NONE) }
 
     BackHandler { onBack() }
@@ -64,25 +63,22 @@ fun NoteView(
             ) {
                 Button(
                     onClick = {
-                        /*if((currentNote?.title ?: "") == editingTitle && (currentNote?.content ?: "") == editingContent) {
+                        if(currentNote?.title == editingNote?.title && currentNote?.content == editingNote?.content) {
                             onBack()
                         } else {
                             alertDialogState = AlertDialogState.CANCEL
-                        }*/
-                        onBack()
+                        }
                     }
                 ) { Text("Cancel") }
                 Button(
                     onClick = {
-                        /*if(editingTitle.isNotEmpty()) {
-                            if((currentNote?.title ?: "") == editingTitle && (currentNote?.content ?: "") == editingContent) {
+                        if(editingNote?.title?.isNotEmpty() == true) {
+                            if(currentNote?.title == editingNote.title && currentNote.content == editingNote.content) {
                                 onBack()
                             } else {
                                 alertDialogState = AlertDialogState.SAVE
                             }
-                        }*/
-                        mainViewModel.saveCurrentNoteAsFile(context, currentNote?.copy(title = editingTitle, content = editingContent))
-                        onCancel()
+                        }
                     }
                 ) { Text("Save") }
             }
@@ -98,11 +94,11 @@ fun NoteView(
             TextField(
                 modifier = Modifier
                     .fillMaxWidth(),
-                value = editingTitle,
+                value = editingNote?.title ?: "",
                 onValueChange = {
-                    mainViewModel.updateUiState { itState -> itState.copy(editingTitle = it) }
+                    mainViewModel.updateUiState { itState -> itState.copy(editingNote = editingNote?.copy(title = it)) }
                 },
-                maxLines = 1,
+                singleLine = true,
                 placeholder = {
                     Text("Note title")
                 }
@@ -111,9 +107,9 @@ fun NoteView(
             TextField(
                 modifier = Modifier
                     .fillMaxSize(),
-                value = editingContent,
+                value = editingNote?.content ?: "",
                 onValueChange = {
-                    mainViewModel.updateUiState { itState -> itState.copy(editingContent = it) }
+                    mainViewModel.updateUiState { itState -> itState.copy(editingNote = editingNote?.copy(content = it)) }
                 },
                 placeholder = {
                     Text("Note content")
@@ -122,7 +118,7 @@ fun NoteView(
         }
     }
 
-    /*if(alertDialogState != AlertDialogState.NONE) {
+    if(alertDialogState != AlertDialogState.NONE) {
         AlertDialog(
             onDismissRequest = {
                 alertDialogState = AlertDialogState.NONE
@@ -141,7 +137,8 @@ fun NoteView(
                 Button(
                     onClick = {
                         if(alertDialogState == AlertDialogState.SAVE) {
-                            mainViewModel.saveCurrentNoteAsFile(context)
+                            onSave()
+                            mainViewModel.saveCurrentNoteAsFile(context, editingNote)
                         } else onCancel()
                     }
                 ) { Text("Accept") }
@@ -154,5 +151,5 @@ fun NoteView(
                 ) { Text("Cancel") }
             }
         )
-    }*/
+    }
 }

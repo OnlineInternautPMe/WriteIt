@@ -99,8 +99,7 @@ fun MainView(
                         mainViewModel.updateUiState { itState ->
                             itState.copy(
                                 currentNote = item,
-                                editingTitle = item.title,
-                                editingContent = item.content
+                                editingNote = item
                             )
                         }
                         onClickNote()
