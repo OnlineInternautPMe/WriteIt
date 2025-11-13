@@ -2,9 +2,11 @@ package com.example.writeit.ui.view
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -15,6 +17,7 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -23,8 +26,13 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
@@ -32,6 +40,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.writeit.R
+import com.example.writeit.model.data.Note
 import com.example.writeit.viewmodel.MainViewModel
 import kotlin.math.min
 
@@ -46,6 +55,8 @@ fun MainView(
 
     val uiState = mainViewModel.uiState.collectAsStateWithLifecycle().value
     val notesList = uiState.availableNotes
+
+    var showAlertDialogDelete by rememberSaveable { mutableStateOf(false) }
 
     BackHandler { onBack() }
 
@@ -125,27 +136,82 @@ fun MainView(
                             .fillMaxSize(),
                         horizontalAlignment = Alignment.CenterHorizontally,
                     ) {
-                        Box(
+                        Row (
                             modifier = Modifier
+                                .weight(0.25f)
                                 .fillMaxWidth()
-                                .padding(10.dp)
-                                .weight(0.2f),
-                            contentAlignment = Alignment.Center
+                                .padding(start = 8.dp, end = 8.dp, top = 8.dp),
+                            horizontalArrangement = Arrangement.Center,
                         ) {
                             Text(
+                                modifier = Modifier
+                                    .weight(0.8f),
                                 text = item.title
                             )
+                            Button(
+                                modifier = Modifier
+                                    .weight(0.2f)
+                                    .size(28.dp),
+                                shape = CircleShape,
+                                contentPadding = PaddingValues(2.dp),
+                                onClick = {
+                                    mainViewModel.updateUiState { itState ->
+                                        itState.copy(editingNote = item)
+                                    }
+                                    showAlertDialogDelete = true
+                                }
+                            ) {
+                                Image(
+                                    painter = painterResource(R.drawable.times_svgrepo_com),
+                                    contentDescription = null,
+                                    contentScale = ContentScale.FillBounds,
+                                    colorFilter = ColorFilter.tint(Color.White)
+                                )
+                            }
                         }
                         Text(
                             modifier = Modifier
+                                .weight(0.75f)
                                 .fillMaxWidth()
-                                .padding(10.dp)
-                                .weight(0.8f),
+                                .padding(start = 8.dp, end = 8.dp, bottom = 8.dp),
                             text = item.content.substring(0, min(item.content.length, 100))
                         )
                     }
                 }
             }
         }
+    }
+
+    if(showAlertDialogDelete) {
+        AlertDialog(
+            onDismissRequest = {
+                showAlertDialogDelete = false
+            },
+            title = {
+                Text(
+                    text = "Delete note"
+                )
+            },
+            text = {
+                Text(
+                    text = "Are you sure you want to delete this note?"
+                )
+            },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        showAlertDialogDelete = false
+                        mainViewModel.deleteNote(context)
+                    }
+                ) { Text("Accept") }
+            },
+            dismissButton = {
+                Button(
+                    onClick = {
+                        showAlertDialogDelete = false
+                    }
+                ) { Text("Cancel") }
+            }
+        )
     }
 }

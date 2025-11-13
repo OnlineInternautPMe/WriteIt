@@ -128,6 +128,19 @@ class MainViewModel: ViewModel() {
         }
     }
 
+    fun deleteNote(context: Context) {
+        backgroundCoroutineScope.launch {
+            runCatching {
+                val note = _uiState.value.editingNote
+                if(note == null) return@runCatching
+                File(context.filesDir, note.fileName).delete()
+                updateUiState { itState ->
+                    itState.copy(availableNotes = itState.availableNotes.toMutableList().apply { removeIf { it.fileName == note.fileName } }.toList())
+                }
+            }
+        }
+    }
+
     fun saveCurrentNoteAsFile(context: Context, note: Note?) {
         backgroundCoroutineScope.launch {
             mutex.withLock {
