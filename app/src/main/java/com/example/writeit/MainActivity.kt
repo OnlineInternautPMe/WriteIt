@@ -32,16 +32,17 @@ import com.example.writeit.viewmodel.MainViewModel
 import java.io.File
 import java.io.FileInputStream
 import java.io.FileOutputStream
+import java.util.concurrent.Exchanger
 
 class MainActivity : ComponentActivity() {
     companion object {
         private const val REQUEST_CODE_AUTHENTICATE = 0
     }
 
-    val saveFileLauncher = registerForActivityResult(ActivityResultContracts.CreateDocument("application/zip")) { uri ->
+    private val saveFileLauncher = registerForActivityResult(ActivityResultContracts.CreateDocument("application/zip")) { uri ->
         uri?.let { itUri ->
+            val tmpFile = File(this.cacheDir, "tmp.zip")
             runCatching {
-                val tmpFile = File(this.cacheDir, "tmp.zip")
                 this.contentResolver.openOutputStream(uri)?.let { itOs ->
                     itOs.write(FileInputStream(tmpFile).let {
                         val ba = ByteArray(it.available())
@@ -50,9 +51,30 @@ class MainActivity : ComponentActivity() {
                         ba
                     })
                     itOs.close()
-                    tmpFile.delete()
                 }
             }
+        }
+    }
+
+    private val loadFileLauncher = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        uri?.let { itUri ->
+            val tmpFile = File(this.cacheDir, "tmp.zip")
+            runCatching {
+                this.contentResolver.openInputStream(uri)?.let { itOs ->
+                    val ba = ByteArray(itOs.available())
+                    itOs.read(ba)
+                    itOs.close()
+                    FileOutputStream(tmpFile).apply {
+                        write(ba)
+                        close()
+                    }
+                }
+                ZipUtil.importCipheredZip(this, tmpFile) { mainViewModel.updateMessagesList(this) }
+            }.onFailure {
+                ZipUtil.cancelImportCipheredZip()
+            }
+        } ?: run {
+            ZipUtil.cancelImportCipheredZip()
         }
     }
 
@@ -72,11 +94,17 @@ class MainActivity : ComponentActivity() {
             WindowManager.LayoutParams.FLAG_SECURE
         )
 
-        mainViewModel.updateUiState { itState -> itState.copy(onSaveZip = { password ->
-            val tmpFile = File(this.cacheDir, "tmp.zip")
-            ZipUtil.createCipheredZipOfFilesInDir(this, tmpFile, password)
-            saveFileLauncher.launch("notes.zip")
-        }) }
+        mainViewModel.updateUiState { itState -> itState.copy(
+            onSaveZip = { password ->
+                val tmpFile = File(this.cacheDir, "tmp.zip")
+                ZipUtil.createCipheredZipOfFilesInDir(this, tmpFile, password)
+                saveFileLauncher.launch("notes.zip")
+            },
+            onOpenZip = { password ->
+                ZipUtil.sendPasswordForDecipher(password)
+                loadFileLauncher.launch(arrayOf("application/zip"))
+            }
+        )}
 
         // enableEdgeToEdge()
         setContent {

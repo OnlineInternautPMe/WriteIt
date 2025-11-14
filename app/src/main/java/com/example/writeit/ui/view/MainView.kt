@@ -235,7 +235,7 @@ fun MainView(
             },
             title = {
                 Text(
-                    text = "Export ciphered zip"
+                    text = "Import/Export ciphered zip"
                 )
             },
             text = {
@@ -256,9 +256,17 @@ fun MainView(
                         zipPassword = ""
                         uiState.onSaveZip(password.toCharArray())
                     }
-                ) { Text("Select folder to save") }
+                ) { Text("Export") }
             },
             dismissButton = {
+                Button(
+                    onClick = {
+                        showAlertDialogExport = false
+                        val password = zipPassword
+                        zipPassword = ""
+                        uiState.onOpenZip(password.toCharArray())
+                    }
+                ) { Text("Import") }
             }
         )
     }

@@ -22,7 +22,8 @@ data class MainViewModelState(
     val currentNote: Note? = null,
     val editingNote: Note? = null,
     val availableNotes: List<Note> = listOf(),
-    val onSaveZip: (CharArray) -> Unit = {}
+    val onSaveZip: (CharArray) -> Unit = {},
+    val onOpenZip: (CharArray) -> Unit = {}
 )
 
 class MainViewModel: ViewModel() {

@@ -54,7 +54,6 @@ fun NavigationView(
                     mainViewModel.updateUiState { itState ->
                         itState.copy(availableNotes = listOf(), editingNote = null)
                     }
-
                 },
                 onSave = {
                     navController.popBackStack()

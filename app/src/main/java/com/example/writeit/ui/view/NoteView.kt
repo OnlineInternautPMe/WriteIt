@@ -63,7 +63,7 @@ fun NoteView(
                 Button(
                     onClick = {
                         if(currentNote?.title == editingNote?.title && currentNote?.content == editingNote?.content) {
-                            onBack()
+                            onCancel()
                         } else {
                             alertDialogState = AlertDialogState.CANCEL
                         }
@@ -73,7 +73,7 @@ fun NoteView(
                     onClick = {
                         if(editingNote?.title?.isNotEmpty() == true) {
                             if(currentNote?.title == editingNote.title && currentNote.content == editingNote.content) {
-                                onBack()
+                                onCancel()
                             } else {
                                 alertDialogState = AlertDialogState.SAVE
                             }
