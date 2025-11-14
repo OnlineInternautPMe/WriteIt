@@ -151,10 +151,10 @@ class MainViewModel: ViewModel() {
                     if(note == null) return@runCatching
                     val randomFileName = ByteArray(32)
                     SecureRandom.getInstanceStrong().nextBytes(randomFileName)
-                    while(File("${randomFileName.toHexString()}.txt").exists()) {
+                    while(File("${randomFileName.toHexString()}.json").exists()) {
                         SecureRandom.getInstanceStrong().nextBytes(randomFileName)
                     }
-                    val withFileNote = Note.getEncryptedNote(note.copy(fileName = note.fileName.ifEmpty { "${randomFileName.toHexString()}.txt" }))
+                    val withFileNote = Note.getEncryptedNote(note.copy(fileName = note.fileName.ifEmpty { "${randomFileName.toHexString()}.json" }))
                     val noteData = Json.encodeToString(Note.serializer(), withFileNote)
                     FileOutputStream(File(context.filesDir, withFileNote.fileName)).apply {
                         write(noteData.toByteArray())
