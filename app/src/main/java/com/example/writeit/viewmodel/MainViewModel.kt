@@ -15,6 +15,7 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.json.Json
 import java.io.File
 import java.io.FileOutputStream
+import java.security.SecureRandom
 import kotlin.random.Random
 
 data class MainViewModelState(
@@ -32,7 +33,7 @@ class MainViewModel: ViewModel() {
     private val _uiState = MutableStateFlow(MainViewModelState())
     val uiState = _uiState.asStateFlow()
 
-    private val backgroundCoroutineScope = CoroutineScope(Dispatchers.IO + SupervisorJob())
+    private val backgroundCoroutineScope = CoroutineScope(Dispatchers.IO)
     private val mutex = Mutex()
 
     fun showHideActivitySurface(show: Boolean) {
@@ -130,12 +131,14 @@ class MainViewModel: ViewModel() {
 
     fun deleteNote(context: Context) {
         backgroundCoroutineScope.launch {
-            runCatching {
-                val note = _uiState.value.editingNote
-                if(note == null) return@runCatching
-                File(context.filesDir, note.fileName).delete()
-                updateUiState { itState ->
-                    itState.copy(availableNotes = itState.availableNotes.toMutableList().apply { removeIf { it.fileName == note.fileName } }.toList())
+            mutex.withLock {
+                runCatching {
+                    val note = _uiState.value.editingNote
+                    if(note == null) return@runCatching
+                    File(context.filesDir, note.fileName).delete()
+                    updateUiState { itState ->
+                        itState.copy(availableNotes = itState.availableNotes.toMutableList().apply { removeIf { it.fileName == note.fileName } }.toList())
+                    }
                 }
             }
         }
@@ -146,7 +149,12 @@ class MainViewModel: ViewModel() {
             mutex.withLock {
                 runCatching {
                     if(note == null) return@runCatching
-                    val withFileNote = Note.getEncryptedNote(note.copy(fileName = note.fileName.ifEmpty { "${Random.nextBytes(16).toHexString()}.txt" }))
+                    val randomFileName = ByteArray(32)
+                    SecureRandom.getInstanceStrong().nextBytes(randomFileName)
+                    while(File("${randomFileName.toHexString()}.txt").exists()) {
+                        SecureRandom.getInstanceStrong().nextBytes(randomFileName)
+                    }
+                    val withFileNote = Note.getEncryptedNote(note.copy(fileName = note.fileName.ifEmpty { "${randomFileName.toHexString()}.txt" }))
                     val noteData = Json.encodeToString(Note.serializer(), withFileNote)
                     FileOutputStream(File(context.filesDir, withFileNote.fileName)).apply {
                         write(noteData.toByteArray())

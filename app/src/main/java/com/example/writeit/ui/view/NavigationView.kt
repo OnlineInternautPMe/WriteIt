@@ -50,23 +50,19 @@ fun NavigationView(
             NoteView(
                 mainViewModel,
                 onCancel = {
+                    navController.popBackStack()
                     mainViewModel.updateUiState { itState ->
                         itState.copy(availableNotes = listOf(), editingNote = null)
                     }
-                    navController.popBackStack()
+
                 },
                 onSave = {
+                    navController.popBackStack()
                     mainViewModel.updateUiState { itState ->
                         itState.copy(availableNotes = listOf(), editingNote = null)
                     }
-                    navController.popBackStack()
                 },
-                onBack = {
-                    mainViewModel.updateUiState { itState ->
-                        itState.copy(availableNotes = listOf(), editingNote = null)
-                    }
-                    navController.popBackStack()
-                }
+                onBack = {}
             )
         }
         /*composable("${NavigationViews.NOTE.name}/{note}") { navBackStackEntry ->
