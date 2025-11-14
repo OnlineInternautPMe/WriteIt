@@ -1,6 +1,7 @@
 package com.example.writeit.ui.view
 
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.platform.LocalContext
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
@@ -16,6 +17,8 @@ enum class NavigationViews {
 fun NavigationView(
     mainViewModel: MainViewModel
 ) {
+    val context = LocalContext.current
+
     val navController = rememberNavController()
 
     NavHost(
@@ -42,24 +45,25 @@ fun NavigationView(
                         itState.copy(currentNote = Note("", "", "", false), editingNote = Note("", "", "", false), availableNotes = listOf())
                     }
                     navController.navigate(NavigationViews.NOTE.name)
-                },
-                onBack = { navController.popBackStack() }
+                }
             )
         }
         composable(NavigationViews.NOTE.name) {
             NoteView(
                 mainViewModel,
                 onCancel = {
-                    navController.popBackStack()
+                    navController.popBackStack(NavigationViews.MAIN.name, false, false)
                     mainViewModel.updateUiState { itState ->
-                        itState.copy(availableNotes = listOf(), editingNote = null)
+                        itState.copy(editingNote = null)
                     }
+                    mainViewModel.updateMessagesList(context)
                 },
                 onSave = {
-                    navController.popBackStack()
+                    navController.popBackStack(NavigationViews.MAIN.name, false, false)
                     mainViewModel.updateUiState { itState ->
-                        itState.copy(availableNotes = listOf(), editingNote = null)
+                        itState.copy(editingNote = null)
                     }
+                    mainViewModel.updateMessagesList(context)
                 },
                 onBack = {}
             )

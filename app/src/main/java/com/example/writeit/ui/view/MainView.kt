@@ -21,6 +21,7 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -50,7 +51,6 @@ import kotlin.math.min
 @Composable
 fun MainView(
     mainViewModel: MainViewModel,
-    onBack: () -> Unit,
     onClickNote: () -> Unit,
     onNewNote: () -> Unit
 ) {
@@ -64,8 +64,6 @@ fun MainView(
 
     var zipPassword by remember { mutableStateOf("") }
 
-    BackHandler { onBack() }
-
     LaunchedEffect(null) {
         mainViewModel.updateMessagesList(context)
     }
@@ -77,11 +75,11 @@ fun MainView(
         floatingActionButton = {
             Column(
                 modifier = Modifier
-                    .padding(30.dp)
+                    .padding(10.dp)
             ) {
                 Button(
                     modifier = Modifier
-                        .size(64.dp),
+                        .size(48.dp),
                     onClick = {
                         onNewNote()
                     },
@@ -91,17 +89,17 @@ fun MainView(
                 ) {
                     Image(
                         modifier = Modifier
-                            .size(48.dp),
+                            .size(42.dp),
                         painter = painterResource(R.drawable.plus_svgrepo_com),
                         contentDescription = null,
                         contentScale = ContentScale.Inside,
                         colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.primary)
                     )
                 }
-                Spacer(modifier = Modifier.padding(vertical = 12.dp))
+                Spacer(modifier = Modifier.padding(vertical = 6.dp))
                 Button(
                     modifier = Modifier
-                        .size(64.dp),
+                        .size(48.dp),
                     onClick = {
                         showAlertDialogExport = true
                     },
@@ -111,7 +109,7 @@ fun MainView(
                 ) {
                     Image(
                         modifier = Modifier
-                            .size(48.dp),
+                            .size(42.dp),
                         painter = painterResource(R.drawable.archive_svgrepo_com),
                         contentDescription = null,
                         contentScale = ContentScale.Inside,
@@ -152,40 +150,49 @@ fun MainView(
                     ) {
                         Row (
                             modifier = Modifier
-                                .weight(0.25f)
+                                .weight(0.3f)
                                 .fillMaxWidth()
-                                .padding(start = 8.dp, end = 8.dp, top = 8.dp),
+                                .padding(start = 8.dp, end = 8.dp, top = 8.dp, bottom = 4.dp),
                             horizontalArrangement = Arrangement.Center,
+                            verticalAlignment = Alignment.CenterVertically
                         ) {
                             Text(
                                 modifier = Modifier
                                     .weight(0.8f),
                                 text = item.title
                             )
-                            Button(
+                            Box(
                                 modifier = Modifier
                                     .weight(0.2f)
-                                    .size(28.dp),
-                                shape = CircleShape,
-                                contentPadding = PaddingValues(2.dp),
-                                onClick = {
-                                    mainViewModel.updateUiState { itState ->
-                                        itState.copy(editingNote = item)
-                                    }
-                                    showAlertDialogDelete = true
-                                }
+                                    .fillMaxSize(),
+                                contentAlignment = Alignment.Center
                             ) {
-                                Image(
-                                    painter = painterResource(R.drawable.times_svgrepo_com),
-                                    contentDescription = null,
-                                    contentScale = ContentScale.FillBounds,
-                                    colorFilter = ColorFilter.tint(Color.White)
-                                )
+                                Button(
+                                    shape = CircleShape,
+                                    modifier = Modifier
+                                        .size(28.dp),
+                                    contentPadding = PaddingValues(2.dp),
+                                    onClick = {
+                                        mainViewModel.updateUiState { itState ->
+                                            itState.copy(editingNote = item)
+                                        }
+                                        showAlertDialogDelete = true
+                                    }
+                                ) {
+                                    Image(
+                                        painter = painterResource(R.drawable.times_svgrepo_com),
+                                        contentDescription = null,
+                                        contentScale = ContentScale.FillBounds,
+                                        colorFilter = ColorFilter.tint(Color.White)
+                                    )
+                                }
                             }
+
                         }
+                        HorizontalDivider(modifier = Modifier.padding(bottom = 4.dp))
                         Text(
                             modifier = Modifier
-                                .weight(0.75f)
+                                .weight(0.70f)
                                 .fillMaxWidth()
                                 .padding(start = 8.dp, end = 8.dp, bottom = 8.dp),
                             text = item.content.substring(0, min(item.content.length, 100))
