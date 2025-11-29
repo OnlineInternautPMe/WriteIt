@@ -35,6 +35,9 @@ android {
     kotlinOptions {
         jvmTarget = "11"
     }
+    lint {
+        baseline = file("lint-baseline.xml")
+    }
     buildFeatures {
         compose = true
     }
@@ -46,6 +49,8 @@ dependencies {
 
     // https://mvnrepository.com/artifact/net.lingala.zip4j/zip4j
     implementation(libs.zip4j)
+
+    implementation(libs.androidx.biometric)
 
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)
